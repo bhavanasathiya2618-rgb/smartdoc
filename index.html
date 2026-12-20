@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMART DOCS – Smart Document Management &amp; Approval System</title>
+  <meta name="description" content="SMART DOCS helps your team organize, upload, manage, share, and approve digital documents from one centralized platform." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================
+       DESIGN TOKENS (taken from the Figma file)
+       ========================================================== */
+    :root {
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+      --navy: #142b4a;
+      --navy-2: #1e3a5f;
+      --text: #172033;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --surface: #f8fafc;
+      --white: #ffffff;
+      --success-bg: #dcfce7;
+      --success-text: #15803d;
+      --success-dot: #16a34a;
+      --warning-bg: #fef3c7;
+      --warning-text: #92400e;
+      --warning-dot: #b36205;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --danger-dot: #dc2626;
+
+      --font-heading: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-mono: 'Source Code Pro', ui-monospace, Menlo, Consolas, monospace;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --radius-pill: 9999px;
+    }
+
+    /* ==========================================================
+       BASE
+       ========================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      color: var(--text);
+      background: var(--white);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    img, svg { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    h1, h2, h3, p { margin: 0; }
+
+    .icon {
+      width: 20px; height: 20px; flex-shrink: 0;
+      fill: none; stroke: currentColor; stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    .icon-sm { width: 16px; height: 16px; }
+    .icon-xs { width: 14px; height: 14px; }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 13px;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-light);
+      border-radius: var(--radius-pill);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .section-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      max-width: 672px;
+      margin: 0 auto;
+    }
+    .section-title {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 36px;
+      line-height: 44px;
+      letter-spacing: -0.7px;
+      color: var(--navy);
+    }
+    .section-sub {
+      font-size: 18px;
+      line-height: 28px;
+      color: var(--muted);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 24px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:focus-visible { outline: 3px solid rgba(37, 99, 235, .4); outline-offset: 2px; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--white);
+      box-shadow: 0 1px 1px rgba(0, 0, 0, .05);
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-outline {
+      background: var(--white);
+      color: var(--text);
+      border-color: var(--border);
+      padding: 15px 25px;
+    }
+    .btn-outline:hover { background: var(--surface); }
+    .btn-white {
+      background: var(--white);
+      color: var(--navy);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1);
+    }
+    .btn-white:hover { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, .15), 0 4px 6px -4px rgba(0, 0, 0, .1); }
+    .btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+    /* ==========================================================
+       HEADER / NAVIGATION
+       ========================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, .92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--navy);
+      letter-spacing: -0.3px;
+    }
+    .logo-mark {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-sm);
+      background: var(--primary);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: color .15s ease;
+    }
+    .nav-links a:hover { color: var(--primary); }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+    .nav-cta { padding: 10px 18px; }
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      width: 40px; height: 40px;
+      align-items: center;
+      justify-content: center;
+      color: var(--navy);
+      cursor: pointer;
+    }
+
+    /* ==========================================================
+       HERO
+       ========================================================== */
+    .hero { padding: 96px 0; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 48px 32px;
+      align-items: center;
+    }
+    .hero-left {
+      grid-column: 1 / span 5;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .hero-title {
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 52px;
+      line-height: 60px;
+      letter-spacing: -1.2px;
+      color: var(--navy);
+    }
+    .hero-title .accent { color: var(--primary); }
+    .hero-desc {
+      font-size: 18px;
+      line-height: 28px;
+      color: var(--muted);
+      max-width: 738px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      padding-top: 4px;
+    }
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .4px;
+      color: var(--text);
+    }
+    .trust-item .icon { width: 18px; height: 18px; color: var(--primary); }
+
+    .hero-right {
+      grid-column: 6 / span 7;
+      position: relative;
+      padding: 25px;
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-xl);
+      background-image: linear-gradient(139.5deg, rgb(239, 246, 255) 0%, rgb(255, 255, 255) 50%, rgb(239, 246, 255) 100%);
+    }
+    .mockup {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, .1), 0 8px 10px -6px rgba(0, 0, 0, .1);
+      overflow: hidden;
+    }
+    .mockup-chrome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px 11px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .dots { display: flex; gap: 6px; }
+    .dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+    .url-pill {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 13px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .avatar-sm {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+    }
+    .mockup-body { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .metric-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .6px;
+      color: var(--muted);
+    }
+    .metric-head .icon { width: 16px; height: 16px; }
+    .metric-value {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 24px;
+      line-height: 32px;
+      letter-spacing: -.3px;
+      color: var(--navy);
+    }
+    .metric-note { font-size: 12px; font-weight: 600; letter-spacing: .6px; }
+    .note-green { color: var(--success-text); }
+    .note-amber { color: var(--warning-text); }
+
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .4px;
+      color: var(--text);
+    }
+    .panel-head a { color: var(--primary); font-weight: 600; letter-spacing: .6px; }
+
+    .table-wrap { overflow-x: auto; }
+    table.docs {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 480px;
+    }
+    table.docs th {
+      text-align: left;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .6px;
+      color: var(--muted);
+      background: rgba(248, 250, 252, .6);
+      border-bottom: 1px solid var(--border);
+    }
+    table.docs td {
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    table.docs tr:first-child td { border-top: none; }
+    .file-cell { display: flex; align-items: center; gap: 10px; color: var(--text); }
+    .file-cell span { font-size: 13px; }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }
+    .tag-pdf { background: var(--danger-bg); color: var(--danger-text); }
+    .tag-doc { background: var(--primary-light); color: var(--primary); }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .6px;
+      white-space: nowrap;
+    }
+    .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .status-approved { background: var(--success-bg); color: var(--success-text); }
+    .status-pending { background: var(--warning-bg); color: var(--warning-text); }
+    .status-rejected { background: var(--danger-bg); color: var(--danger-text); }
+
+    .bottom-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .mini-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mini-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .4px;
+      color: var(--text);
+    }
+    .mini-head .live { font-family: var(--font-mono); font-weight: 500; color: var(--muted); letter-spacing: 0; }
+    .mini-head .pct { font-family: var(--font-mono); font-weight: 500; color: var(--primary); letter-spacing: 0; }
+    .activity-item { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .progress {
+      height: 8px;
+      background: var(--border);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 68%;
+      background: var(--primary);
+      border-radius: var(--radius-pill);
+    }
+    .progress-caption { font-size: 13px; color: var(--muted); }
+
+    .float {
+      position: absolute;
+      background: rgba(255, 255, 255, .95);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, .1), 0 4px 6px -4px rgba(0, 0, 0, .1);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 2;
+    }
+    .float-toast {
+      top: -16px;
+      right: 24px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 15px;
+    }
+    .float-badge {
+      top: -12px;
+      left: 24px;
+      border-color: var(--primary-border);
+      border-radius: var(--radius-pill);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .6px;
+      color: var(--navy);
+    }
+    .float-badge .icon { width: 16px; height: 16px; color: var(--primary); }
+    .float-approval {
+      bottom: -16px;
+      left: 24px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 15px;
+    }
+    .float-icon {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .float-icon .icon { width: 16px; height: 16px; }
+    .float-title { font-size: 12px; font-weight: 600; letter-spacing: .6px; color: var(--text); }
+    .float-sub { font-size: 13px; color: var(--muted); }
+
+    /* ==========================================================
+       TRUST STRIP
+       ========================================================== */
+    .trust-strip {
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 33px 0;
+    }
+    .strip-label {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .6px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .strip-grid {
+      display: flex;
+      margin-top: 24px;
+    }
+    .strip-item {
+      flex: 1 1 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 6px 24px;
+    }
+    .strip-item + .strip-item { border-left: 1px solid var(--border); }
+    .strip-icon {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-light);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .strip-item span {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--navy);
+      line-height: 24px;
+    }
+
+    /* ==========================================================
+       FEATURES
+       ========================================================== */
+    .features { background: var(--surface); padding: 96px 0; }
+    .features .section-head { margin-bottom: 48px; }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 25px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, .05);
+      transition: box-shadow .2s ease, transform .2s ease;
+    }
+    .card:hover { box-shadow: 0 10px 25px -5px rgba(20, 43, 74, .12); transform: translateY(-2px); }
+    .icon-box {
+      width: 48px; height: 48px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-light);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+    }
+    .card h3 {
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 18px;
+      line-height: 26px;
+      letter-spacing: -.1px;
+      color: var(--navy);
+    }
+    .card p { font-size: 15px; line-height: 24px; color: var(--muted); }
+
+    /* ==========================================================
+       HOW IT WORKS
+       ========================================================== */
+    .workflow { background: var(--white); padding: 96px 0; }
+    .workflow .section-head { margin-bottom: 48px; }
+    .steps {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .steps::before {
+      content: "";
+      position: absolute;
+      top: 48px;
+      left: 12%;
+      right: 12%;
+      height: 2px;
+      background: var(--border);
+      z-index: 0;
+    }
+    .step {
+      position: relative;
+      z-index: 1;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 25px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .step-num {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: var(--white);
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, .05);
+    }
+    .step-icon {
+      width: 40px; height: 40px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, rgb(239, 246, 255) 0%, rgba(191, 219, 254, .4) 100%);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+    }
+    .step-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      min-height: 46px;
+      flex-wrap: wrap;
+    }
+    .step-chip .tag { font-size: 12px; }
+    .chip-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .chip-pill-outline {
+      background: var(--white);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+      padding: 3px 9px;
+    }
+    .chip-approve {
+      margin-left: auto;
+      background: var(--success-bg);
+      color: var(--success-text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+    .chip-mono {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: auto;
+    }
+    .step h3 {
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 18px;
+      line-height: 26px;
+      letter-spacing: -.1px;
+      color: var(--navy);
+    }
+    .step p { font-size: 15px; line-height: 24px; color: var(--muted); }
+
+    /* ==========================================================
+       VISIBILITY
+       ========================================================== */
+    .visibility {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 97px 0;
+    }
+    .visibility-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 32px;
+      align-items: center;
+    }
+    .vis-left {
+      grid-column: 1 / span 5;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .vis-left h2 {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 36px;
+      line-height: 44px;
+      letter-spacing: -.7px;
+      color: var(--navy);
+    }
+    .vis-left > p {
+      font-size: 18px;
+      line-height: 28px;
+      color: var(--muted);
+    }
+    .check-list {
+      list-style: none;
+      margin: 0;
+      padding: 8px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .check-list li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .check-badge {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: var(--success-bg);
+      color: var(--success-text);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .check-badge .icon { width: 14px; height: 14px; }
+
+    .vis-right {
+      grid-column: 6 / span 7;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 25px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .doc-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 17px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-id { display: flex; align-items: center; gap: 12px; }
+    .doc-icon {
+      width: 40px; height: 40px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-light);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+    }
+    .doc-name { font-size: 16px; font-weight: 600; color: var(--navy); }
+    .doc-meta { font-size: 13px; color: var(--muted); }
+    .doc-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--success-bg);
+      color: var(--success-text);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+    }
+    .doc-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--success-dot); }
+
+    .timeline { position: relative; display: flex; flex-direction: column; gap: 16px; padding-left: 16px; }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      top: 16px;
+      bottom: 16px;
+      left: 29px;
+      width: 2px;
+      background: var(--border);
+    }
+    .event { position: relative; display: flex; align-items: flex-start; gap: 16px; }
+    .event-avatar {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .6px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .event-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .event-body.highlight { background: rgba(239, 246, 255, .5); border-color: var(--primary-border); }
+    .event-title { font-size: 14px; font-weight: 600; line-height: 20px; color: var(--navy); }
+    .event-sub { font-size: 13px; line-height: 20px; color: var(--muted); }
+    .event-time { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+    .event-time.blue { color: var(--primary); }
+
+    /* ==========================================================
+       ROLES
+       ========================================================== */
+    .roles { background: var(--white); padding: 96px 0; }
+    .roles .section-head { margin-bottom: 48px; }
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+    .role-card {
+      background: rgba(239, 246, 255, .4);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-md);
+      padding: 25px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .role-head { display: flex; align-items: center; gap: 12px; padding-bottom: 0; }
+    .role-icon {
+      width: 48px; height: 48px;
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      color: var(--white);
+      flex-shrink: 0;
+    }
+    .role-icon.navy { background: var(--navy); }
+    .role-icon.blue { background: var(--primary); }
+    .role-head h3 {
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 18px;
+      letter-spacing: -.1px;
+      color: var(--navy);
+      text-transform: uppercase;
+    }
+    .role-list {
+      list-style: none;
+      margin: 0;
+      padding: 9px 0 0;
+      border-top: 1px solid rgba(191, 219, 254, .6);
+      display: flex;
+      flex-direction: column;
+      gap: 11.5px;
+    }
+    .role-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      color: var(--text);
+    }
+    .role-list .icon { width: 18px; height: 18px; color: var(--primary); }
+
+    /* ==========================================================
+       SECURITY
+       ========================================================== */
+    .security { background: var(--surface); border-top: 1px solid var(--border); padding: 97px 0 96px; }
+    .security-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 32px;
+      align-items: center;
+    }
+    .sec-left {
+      grid-column: 1 / span 6;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .sec-left h2 {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 36px;
+      line-height: 44px;
+      letter-spacing: -.7px;
+      color: var(--navy);
+    }
+    .sec-left > p { font-size: 18px; line-height: 28px; color: var(--muted); }
+    .sec-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      padding-top: 8px;
+    }
+    .sec-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 17px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 70px;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 24px;
+      color: var(--navy);
+    }
+    .sec-card .icon-box { width: 36px; height: 36px; border-radius: var(--radius-sm); flex-shrink: 0; }
+    .sec-card .icon-box .icon { width: 20px; height: 20px; }
+
+    .sec-right {
+      grid-column: 7 / span 6;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 33px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      overflow: hidden;
+    }
+    .shield-emblem {
+      width: 96px; height: 96px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, .05);
+    }
+    .shield-emblem .icon { width: 48px; height: 48px; stroke-width: 1.8; }
+    .matrix {
+      width: 100%;
+      max-width: 448px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .matrix-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .matrix-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .matrix-label .icon { width: 18px; height: 18px; color: var(--primary); }
+    .pill {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .6px;
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+    .pill-green { background: var(--success-bg); color: var(--success-text); }
+    .pill-blue { background: var(--primary-light); color: var(--primary); }
+    .pill-mono {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      letter-spacing: 0;
+      color: var(--muted);
+      background: transparent;
+      padding: 0;
+    }
+
+    /* ==========================================================
+       CTA + FORM
+       ========================================================== */
+    .cta {
+      position: relative;
+      overflow: hidden;
+      padding: 96px 0;
+      background-image: linear-gradient(158.66deg, rgb(20, 43, 74) 0%, rgb(30, 58, 95) 50%, rgb(37, 99, 235) 100%);
+      color: var(--white);
+    }
+    .cta-deco {
+      position: absolute;
+      border: 1px solid rgba(255, 255, 255, .15);
+      background: rgba(255, 255, 255, .05);
+      border-radius: 16px;
+      pointer-events: none;
+    }
+    .deco-1 { width: 144px; height: 176px; left: -48px; top: 35px; transform: rotate(-12deg); }
+    .deco-2 { width: 160px; height: 192px; right: -50px; bottom: 25px; transform: rotate(12deg); }
+    .cta-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 896px;
+      margin: 0 auto;
+      padding: 0 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      text-align: center;
+    }
+    .cta h2 {
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 52px;
+      line-height: 60px;
+      letter-spacing: -1.2px;
+    }
+    .cta-lead {
+      font-size: 18px;
+      line-height: 28px;
+      color: #bfdbfe;
+      max-width: 672px;
+    }
+    .cta-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+    }
+    .cta-note { font-size: 13px; line-height: 20px; color: #bfdbfe; }
+
+    .signup {
+      width: 100%;
+      max-width: 480px;
+      margin-top: 8px;
+      background: var(--white);
+      color: var(--text);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      text-align: left;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, .25), 0 8px 10px -6px rgba(0, 0, 0, .2);
+    }
+    .signup h3 {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 20px;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .signup .signup-sub { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .field label { font-size: 13px; font-weight: 600; color: var(--navy); }
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      color: var(--text);
+      background: var(--white);
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .field input::placeholder { color: #94a3b8; }
+    .field input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .15);
+    }
+    .field input.is-invalid { border-color: var(--danger-dot); box-shadow: 0 0 0 3px rgba(220, 38, 38, .12); }
+    .field-error { font-size: 12px; color: var(--danger-dot); min-height: 16px; }
+    .signup .btn-submit { width: 100%; padding: 14px; }
+    .form-status {
+      margin-top: 14px;
+      font-size: 14px;
+      line-height: 20px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      display: none;
+    }
+    .form-status.is-visible { display: block; padding: 12px 14px; }
+    .form-status.success { background: var(--success-bg); color: var(--success-text); }
+    .form-status.error { background: var(--danger-bg); color: var(--danger-text); }
+    .form-status.info { background: var(--primary-light); color: var(--primary); }
+    .form-disclaimer { margin-top: 12px; font-size: 12px; line-height: 18px; color: var(--muted); }
+
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255, 255, 255, .5);
+      border-top-color: var(--white);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      vertical-align: -2px;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ==========================================================
+       RESPONSIVE
+       ========================================================== */
+
+    /* Large tablets / small laptops */
+    @media (max-width: 1200px) {
+      .container, .cta-inner { padding: 0 24px; }
+      .nav-links { gap: 24px; }
+    }
+
+    /* Tablet */
+    @media (max-width: 1024px) {
+      .hero-title { font-size: 44px; line-height: 52px; }
+      .hero-left { grid-column: 1 / -1; }
+      .hero-right { grid-column: 1 / -1; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-right { max-width: 760px; width: 100%; margin: 0 auto; }
+
+      .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .steps::before { display: none; }
+
+      .visibility-grid { grid-template-columns: 1fr; }
+      .vis-left, .vis-right { grid-column: 1 / -1; }
+      .vis-right { max-width: 760px; width: 100%; margin: 0 auto; }
+
+      .role-grid { grid-template-columns: 1fr; max-width: 560px; margin: 0 auto; }
+
+      .security-grid { grid-template-columns: 1fr; }
+      .sec-left, .sec-right { grid-column: 1 / -1; }
+      .sec-right { max-width: 640px; width: 100%; margin: 0 auto; }
+
+      .strip-grid { flex-wrap: wrap; row-gap: 16px; }
+      .strip-item { flex: 1 1 50%; }
+      .strip-item:nth-child(odd) { border-left: none; }
+      .strip-item:nth-child(n+3) { border-top: 1px solid var(--border); padding-top: 22px; }
+    }
+
+    /* Mobile nav */
+    @media (max-width: 860px) {
+      .menu-toggle { display: inline-flex; }
+      .nav-links {
+        position: absolute;
+        top: 72px;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        background: var(--white);
+        border-bottom: 1px solid var(--border);
+        padding: 8px 24px 16px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, .1);
+        display: none;
+      }
+      .nav-links.is-open { display: flex; }
+      .nav-links li a { display: block; padding: 12px 0; border-top: 1px solid var(--border); }
+      .nav-links li:first-child a { border-top: none; }
+      .site-header { position: sticky; }
+      .nav-cta { display: none; }
+    }
+
+    /* Mobile */
+    @media (max-width: 768px) {
+      .container, .cta-inner { padding: 0 20px; }
+      html { scroll-padding-top: 80px; }
+      .hero { padding: 64px 0; }
+      .hero-title { font-size: 36px; line-height: 44px; letter-spacing: -.8px; }
+      .hero-desc { font-size: 16px; line-height: 26px; }
+      .cta-row { flex-direction: column; align-items: stretch; }
+      .cta-row .btn { width: 100%; }
+
+      .hero-right { padding: 14px; border-radius: var(--radius-lg); }
+      .mockup-body { padding: 14px; gap: 12px; }
+      .metric-grid { grid-template-columns: 1fr; gap: 10px; }
+      .bottom-row { grid-template-columns: 1fr; }
+      .float-toast { right: 8px; top: -12px; }
+      .float-badge { left: 8px; }
+      .float-approval { left: 8px; bottom: -14px; }
+      .float-toast .float-sub, .float-approval .float-sub { display: none; }
+
+      .section-title, .vis-left h2, .sec-left h2 { font-size: 28px; line-height: 36px; letter-spacing: -.5px; }
+      .section-sub, .sec-left > p, .vis-left > p, .cta-lead { font-size: 16px; line-height: 26px; }
+      .cta h2 { font-size: 34px; line-height: 42px; letter-spacing: -.7px; }
+
+      .features, .workflow, .roles { padding: 64px 0; }
+      .visibility { padding: 64px 0; }
+      .security { padding: 64px 0; }
+      .cta { padding: 64px 0; }
+
+      .feature-grid, .steps { grid-template-columns: 1fr; }
+      .strip-grid { flex-direction: column; }
+      .strip-item { border-left: none !important; border-top: 1px solid var(--border); padding: 16px 0; }
+      .strip-item:first-child { border-top: none; }
+
+      .vis-right, .sec-right { padding: 18px; }
+      .event { gap: 10px; }
+      .timeline::before { left: 29px; }
+      .event-body { padding: 10px; }
+
+      .sec-cards { grid-template-columns: 1fr; }
+      .trust-row { gap: 12px 16px; }
+      .signup { padding: 20px; }
+    }
+
+    /* Small phones */
+    @media (max-width: 420px) {
+      .logo { font-size: 16px; }
+      .logo-mark { width: 32px; height: 32px; }
+      .hero-title { font-size: 32px; line-height: 40px; }
+      .doc-id { flex-wrap: wrap; }
+      .table-wrap table.docs { min-width: 460px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================
+       SVG ICON SPRITE (shared stroke icons)
+       ========================================================== -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+      <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+      <symbol id="i-folder-plus" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v6M9 14h6"/></symbol>
+      <symbol id="i-arrows" viewBox="0 0 24 24"><path d="M7 16V4M3 8l4-4 4 4M17 8v12M21 16l-4 4-4-4"/></symbol>
+      <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+      <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 1 0 6 19z"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+      <symbol id="i-file-plus" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></symbol>
+      <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol>
+      <symbol id="i-check-square" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
+      <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 8v8M18 10c0 4-6 3-12 6"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- ==========================================================
+       HEADER / NAVIGATION
+       ========================================================== -->
+  <header class="site-header">
+    <div class="container nav">
+      <a href="#top" class="logo" aria-label="SMART DOCS home">
+        <span class="logo-mark"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-file"/></svg></span>
+        SMART DOCS
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#workflow">How It Works</a></li>
+        <li><a href="#roles">Roles</a></li>
+        <li><a href="#security">Security</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="#get-started" class="btn btn-primary nav-cta">Get Started</a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+          <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ==========================================================
+         HERO
+         ========================================================== -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="hero-grid">
+
+          <div class="hero-left">
+            <span class="eyebrow">Smarter Document Management</span>
+
+            <h1 class="hero-title" id="hero-title">
+              Your Documents.<br />
+              Your Workflow.<br />
+              <span class="accent">One Smart</span><br />
+              <span class="accent">Platform.</span>
+            </h1>
+
+            <p class="hero-desc">
+              Transform the way your team manages documents.
+              Upload, organize, share, and approve everything securely from one centralized platform.
+            </p>
+
+            <div class="cta-row">
+              <a href="#get-started" class="btn btn-primary">
+                Get Started Free
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              </a>
+              <a href="#features" class="btn btn-outline">Explore Features</a>
+            </div>
+
+            <div class="trust-row">
+              <span class="trust-item"><svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg>Secure File Management</span>
+              <span class="trust-item"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Smart Approval Workflows</span>
+              <span class="trust-item"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>Complete Document Control</span>
+            </div>
+          </div>
+
+          <div class="hero-right">
+            <!-- Floating badges -->
+            <div class="float float-badge">
+              <svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg>
+              AES-256 Encrypted Cloud
+            </div>
+
+            <div class="float float-toast">
+              <span class="float-icon" style="background:#dcfce7;color:#15803d">
+                <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+              </span>
+              <div>
+                <div class="float-title">Document uploaded successfully</div>
+                <div class="float-sub">Vendor_Agreement_v2.pdf</div>
+              </div>
+            </div>
+
+            <!-- Dashboard mockup -->
+            <div class="mockup">
+              <div class="mockup-chrome">
+                <div class="dots"><span></span><span></span><span></span></div>
+                <div class="url-pill">app.smartdocs.io/workspace</div>
+                <span class="avatar-sm">ER</span>
+              </div>
+
+              <div class="mockup-body">
+                <div class="metric-grid">
+                  <div class="metric">
+                    <div class="metric-head">Total Documents <svg class="icon" aria-hidden="true" style="color:var(--primary)"><use href="#i-folder"/></svg></div>
+                    <div class="metric-value">1,248</div>
+                    <div class="metric-note note-green">+12% this month</div>
+                  </div>
+                  <div class="metric">
+                    <div class="metric-head">Pending Approvals <svg class="icon" aria-hidden="true" style="color:#b36205"><use href="#i-clipboard"/></svg></div>
+                    <div class="metric-value">24</div>
+                    <div class="metric-note note-amber">6 awaiting review</div>
+                  </div>
+                  <div class="metric">
+                    <div class="metric-head">Approved Documents <svg class="icon" aria-hidden="true" style="color:#16a34a"><use href="#i-check-square"/></svg></div>
+                    <div class="metric-value">856</div>
+                    <div class="metric-note note-green">98.4% on time</div>
+                  </div>
+                </div>
+
+                <div class="panel">
+                  <div class="panel-head">
+                    <span>Recent Documents</span>
+                    <a href="#features">View all</a>
+                  </div>
+                  <div class="table-wrap">
+                    <table class="docs">
+                      <thead>
+                        <tr><th>File Name</th><th>Owner</th><th>Status</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td><div class="file-cell"><span class="tag tag-pdf">PDF</span><span>Q4_Financial_Audit.pdf</span></div></td>
+                          <td>Elena Rostova</td>
+                          <td><span class="status status-approved">Approved</span></td>
+                        </tr>
+                        <tr>
+                          <td><div class="file-cell"><span class="tag tag-doc">DOC</span><span>Vendor_MSA_Draft_v3.docx</span></div></td>
+                          <td>Marcus Vance</td>
+                          <td><span class="status status-pending">Pending</span></td>
+                        </tr>
+                        <tr>
+                          <td><div class="file-cell"><span class="tag tag-pdf">PDF</span><span>IT_Security_Policy_2026.pdf</span></div></td>
+                          <td>Claire Lin</td>
+                          <td><span class="status status-rejected">Rejected</span></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="bottom-row">
+                  <div class="mini-panel">
+                    <div class="mini-head">Approval Activity <span class="live">Live</span></div>
+                    <div class="activity-item"><span class="dot" style="background:#16a34a"></span>David Okafor approved Q4 Audit</div>
+                    <div class="activity-item"><span class="dot" style="background:#2563eb"></span>Claire Lin requested v3.0 review</div>
+                  </div>
+                  <div class="mini-panel">
+                    <div class="mini-head">Storage Usage <span class="pct">68%</span></div>
+                    <div class="progress"><span></span></div>
+                    <div class="progress-caption">68.4 GB of 100 GB encrypted vault used</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Floating bottom element -->
+            <div class="float float-approval">
+              <span class="float-icon" style="background:#eff6ff;color:#2563eb">
+                <svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg>
+              </span>
+              <div>
+                <div class="float-title">Approval request completed</div>
+                <div class="float-sub">Signed off by 2 reviewers</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         TRUST STRIP
+         ========================================================== -->
+    <section class="trust-strip" aria-label="Key capabilities">
+      <div class="container">
+        <p class="strip-label">Everything your team needs to manage documents efficiently</p>
+        <div class="strip-grid">
+          <div class="strip-item">
+            <div class="strip-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-cloud"/></svg></div>
+            <span>Centralized Document<br />Storage</span>
+          </div>
+          <div class="strip-item">
+            <div class="strip-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-lock"/></svg></div>
+            <span>Secure Access Control</span>
+          </div>
+          <div class="strip-item">
+            <div class="strip-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-zap"/></svg></div>
+            <span>Faster Approvals</span>
+          </div>
+          <div class="strip-item">
+            <div class="strip-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-git"/></svg></div>
+            <span>Organized Workflows</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         FEATURES
+         ========================================================== -->
+    <section class="features" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Powerful Features</span>
+          <h2 class="section-title" id="features-title">Everything You Need. All in One Place.</h2>
+          <p class="section-sub">Powerful tools designed to make document management simple, secure, and efficient.</p>
+        </div>
+
+        <div class="feature-grid" style="margin-top:48px">
+          <article class="card">
+            <div class="icon-box"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></div>
+            <h3>Secure Document Storage</h3>
+            <p>Store all your important digital documents in one centralized and secure location.</p>
+          </article>
+          <article class="card">
+            <div class="icon-box"><svg class="icon" aria-hidden="true"><use href="#i-folder-plus"/></svg></div>
+            <h3>Easy Document Management</h3>
+            <p>Upload, organize, search, preview, and manage your files effortlessly.</p>
+          </article>
+          <article class="card">
+            <div class="icon-box"><svg class="icon" aria-hidden="true"><use href="#i-arrows"/></svg></div>
+            <h3>Smart Approval Workflow</h3>
+            <p>Submit documents for review, assign approvers, and track approval progress.</p>
+          </article>
+          <article class="card">
+            <div class="icon-box"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg></div>
+            <h3>Document Version Control</h3>
+            <p>Maintain document history and track changes with organized version records.</p>
+          </article>
+          <article class="card">
+            <div class="icon-box"><svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg></div>
+            <h3>Role-Based Access Control</h3>
+            <p>Manage permissions for administrators, managers, and employees.</p>
+          </article>
+          <article class="card">
+            <div class="icon-box"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></div>
+            <h3>Real-Time Notifications</h3>
+            <p>Stay informed about document uploads, updates, and approval activities.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         HOW IT WORKS
+         ========================================================== -->
+    <section class="workflow" id="workflow" aria-labelledby="workflow-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">How It Works</span>
+          <h2 class="section-title" id="workflow-title">From Upload to Approval<br />in Four Simple Steps.</h2>
+          <p class="section-sub">A simple, structured workflow that keeps every document organized and every approval on track.</p>
+        </div>
+
+        <div class="steps" style="margin-top:48px">
+          <div class="step">
+            <div class="step-top">
+              <span class="step-num">01</span>
+              <span class="step-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-file-plus"/></svg></span>
+            </div>
+            <div class="step-chip">
+              <span class="tag tag-pdf">PDF</span>
+              <span style="font-weight:500;color:var(--muted)">Drag &amp; drop files</span>
+            </div>
+            <h3>Upload Documents</h3>
+            <p>Upload PDF, Word, and other supported documents securely.</p>
+          </div>
+
+          <div class="step">
+            <div class="step-top">
+              <span class="step-num">02</span>
+              <span class="step-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-folder-plus"/></svg></span>
+            </div>
+            <div class="step-chip">
+              <span class="chip-pill">Finance</span>
+              <span class="chip-pill chip-pill-outline">2026</span>
+            </div>
+            <h3>Organize &amp; Manage</h3>
+            <p>Categorize files, create folders, and manage document details.</p>
+          </div>
+
+          <div class="step">
+            <div class="step-top">
+              <span class="step-num">03</span>
+              <span class="step-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-clipboard"/></svg></span>
+            </div>
+            <div class="step-chip">
+              <span style="font-weight:600;color:var(--text)">Reviewer Assigned</span>
+              <span class="chip-approve">Approve</span>
+            </div>
+            <h3>Review &amp; Approve</h3>
+            <p>Send documents to authorized reviewers and manage approval decisions.</p>
+          </div>
+
+          <div class="step">
+            <div class="step-top">
+              <span class="step-num">04</span>
+              <span class="step-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-download"/></svg></span>
+            </div>
+            <div class="step-chip">
+              <span class="chip-mono">v3.0 Final</span>
+              <svg class="icon icon-xs" aria-hidden="true" style="color:var(--primary);margin-left:auto"><use href="#i-download"/></svg>
+            </div>
+            <h3>Track &amp; Access</h3>
+            <p>Monitor document status, view version history, and download approved files.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         VISIBILITY
+         ========================================================== -->
+    <section class="visibility" aria-labelledby="visibility-title">
+      <div class="container">
+        <div class="visibility-grid">
+
+          <div class="vis-left">
+            <span class="eyebrow">Workflow Visibility</span>
+            <h2 id="visibility-title">Complete Visibility<br />Into Every Document.</h2>
+            <p>Never lose track of an important file or approval request. Monitor document activity, review status, and access history from one organized platform.</p>
+            <ul class="check-list">
+              <li><span class="check-badge"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>Track document status</li>
+              <li><span class="check-badge"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>Monitor approval progress</li>
+              <li><span class="check-badge"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>Maintain complete version history</li>
+            </ul>
+          </div>
+
+          <div class="vis-right">
+            <div class="doc-head">
+              <div class="doc-id">
+                <span class="doc-icon"><svg class="icon" aria-hidden="true"><use href="#i-doc"/></svg></span>
+                <div>
+                  <div class="doc-name">Master_Service_Agreement_v3.pdf</div>
+                  <div class="doc-meta">Legal Department • 2.4 MB</div>
+                </div>
+              </div>
+              <span class="doc-status">Approved &amp; Stored</span>
+            </div>
+
+            <div class="timeline">
+              <div class="event">
+                <span class="event-avatar" style="background:#eff6ff;border:1px solid #bfdbfe;color:#2563eb">MV</span>
+                <div class="event-body">
+                  <div>
+                    <div class="event-title">Document uploaded</div>
+                    <div class="event-sub">Marcus Vance uploaded draft v3.0</div>
+                  </div>
+                  <span class="event-time">10:15 AM</span>
+                </div>
+              </div>
+              <div class="event">
+                <span class="event-avatar" style="background:#fef3c7;border:1px solid #e2e8f0;color:#92400e">CL</span>
+                <div class="event-body">
+                  <div>
+                    <div class="event-title">Manager reviewing</div>
+                    <div class="event-sub">Claire Lin verified compliance clauses</div>
+                  </div>
+                  <span class="event-time">11:02 AM</span>
+                </div>
+              </div>
+              <div class="event">
+                <span class="event-avatar" style="background:#dcfce7;border:1px solid #e2e8f0;color:#15803d">DO</span>
+                <div class="event-body">
+                  <div>
+                    <div class="event-title">Approval completed</div>
+                    <div class="event-sub">David Okafor signed off: “Approved for Q4”</div>
+                  </div>
+                  <span class="event-time">01:40 PM</span>
+                </div>
+              </div>
+              <div class="event">
+                <span class="event-avatar" style="background:#142b4a;color:#fff">
+                  <svg class="icon icon-xs" aria-hidden="true"><use href="#i-lock"/></svg>
+                </span>
+                <div class="event-body highlight">
+                  <div>
+                    <div class="event-title">Final document stored</div>
+                    <div class="event-sub">Archived in SMART DOCS Vault (v3.0)</div>
+                  </div>
+                  <span class="event-time blue">01:41 PM</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         ROLES
+         ========================================================== -->
+    <section class="roles" id="roles" aria-labelledby="roles-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Role-Based Workspace</span>
+          <h2 class="section-title" id="roles-title">Designed for Every Role<br />in Your Organization.</h2>
+          <p class="section-sub">SMART DOCS provides controlled access and responsibilities for different users.</p>
+        </div>
+
+        <div class="role-grid" style="margin-top:48px">
+          <article class="role-card">
+            <div class="role-head">
+              <span class="role-icon navy"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+              <h3>Admin</h3>
+            </div>
+            <ul class="role-list">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>Manage users</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>Control system access</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>Monitor all documents</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>Manage permissions</li>
+            </ul>
+          </article>
+
+          <article class="role-card">
+            <div class="role-head">
+              <span class="role-icon blue"><svg class="icon" aria-hidden="true"><use href="#i-clipboard"/></svg></span>
+              <h3>Manager / Approver</h3>
+            </div>
+            <ul class="role-list">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>Review submitted documents</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>Approve or reject requests</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>Add review comments</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>Track approval workflows</li>
+            </ul>
+          </article>
+
+          <article class="role-card">
+            <div class="role-head">
+              <span class="role-icon navy"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></span>
+              <h3>Employee</h3>
+            </div>
+            <ul class="role-list">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>Upload documents</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>Manage personal files</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>Submit approval requests</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>Track document status</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         SECURITY
+         ========================================================== -->
+    <section class="security" id="security" aria-labelledby="security-title">
+      <div class="container">
+        <div class="security-grid">
+
+          <div class="sec-left">
+            <span class="eyebrow">Enterprise Security</span>
+            <h2 id="security-title">Your Documents Deserve<br />Smarter Protection.</h2>
+            <p>Keep important documents organized and accessible while maintaining controlled access and transparent approval processes.</p>
+
+            <div class="sec-cards">
+              <div class="sec-card">
+                <span class="icon-box"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg></span>
+                Role-based permissions
+              </div>
+              <div class="sec-card">
+                <span class="icon-box"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></span>
+                Secure document access
+              </div>
+              <div class="sec-card">
+                <span class="icon-box"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg></span>
+                Organized version history
+              </div>
+              <div class="sec-card">
+                <span class="icon-box"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></span>
+                Transparent approval tracking
+              </div>
+            </div>
+          </div>
+
+          <div class="sec-right">
+            <div class="shield-emblem" aria-hidden="true">
+              <svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg>
+            </div>
+
+            <div class="matrix">
+              <div class="matrix-row">
+                <div class="matrix-label"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Vault Encryption</div>
+                <span class="pill pill-green">Active</span>
+              </div>
+              <div class="matrix-row">
+                <div class="matrix-label"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Access Policy Check</div>
+                <span class="pill pill-blue">Verified</span>
+              </div>
+              <div class="matrix-row">
+                <div class="matrix-label"><svg class="icon" aria-hidden="true"><use href="#i-doc"/></svg>Immutable Audit Log</div>
+                <span class="pill pill-mono">100% Tracked</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         CLOSING CTA + FORM
+         ========================================================== -->
+    <section class="cta" id="get-started" aria-labelledby="cta-title">
+      <span class="cta-deco deco-1" aria-hidden="true"></span>
+      <span class="cta-deco deco-2" aria-hidden="true"></span>
+
+      <div class="cta-inner">
+        <h2 id="cta-title">Ready to Make Document<br />Management Smarter?</h2>
+        <p class="cta-lead">Bring your documents, teams, and approval workflows together in one simple platform.</p>
+
+        <div class="cta-actions">
+          <a href="#signup-form" class="btn btn-white" id="ctaButton">
+            Get Started Today
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+          <p class="cta-note">Take control of your documents with SMART DOCS.</p>
+        </div>
+
+        <!-- Form: exactly three fields plus Submit -->
+        <div class="signup" id="signup-form">
+          <h3>Request Early Access</h3>
+          <p class="signup-sub">Leave your details and our team will get in touch.</p>
+
+          <form id="contactForm" novalidate>
+            <div class="field">
+              <label for="name">Name</label>
+              <input type="text" id="name" name="name" placeholder="Your full name" autocomplete="name" maxlength="100" required />
+              <span class="field-error" id="nameError"></span>
+            </div>
+
+            <div class="field">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" placeholder="you@company.com" autocomplete="email" maxlength="254" required />
+              <span class="field-error" id="emailError"></span>
+            </div>
+
+            <div class="field">
+              <label for="phone">Phone Number</label>
+              <input type="tel" id="phone" name="phone" placeholder="+1 555 123 4567" autocomplete="tel" maxlength="25" required />
+              <span class="field-error" id="phoneError"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-submit" id="submitBtn">Submit</button>
+          </form>
+
+          <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+          <p class="form-disclaimer">Your details are sent securely to our team.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================================
+       SCRIPT
+       ========================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------- CONFIG ---------- */
+      // Deployed Google Apps Script Web App URL
+      var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzL-UBFgNeVE8Vy5D-5WEe6Np5ttqHbO4ZkYAnAVuB6g5oHcc_W7B6iC57fc865-JEidg/exec';
+
+      /* ---------- Mobile menu ---------- */
+      var menuToggle = document.getElementById('menuToggle');
+      var navLinks = document.getElementById('navLinks');
+
+      function setMenu(open) {
+        navLinks.classList.toggle('is-open', open);
+        menuToggle.setAttribute('aria-expanded', String(open));
+        menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        menuToggle.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#' + (open ? 'i-close' : 'i-menu') + '"/></svg>';
+      }
+
+      menuToggle.addEventListener('click', function () {
+        setMenu(!navLinks.classList.contains('is-open'));
+      });
+
+      navLinks.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () { setMenu(false); });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') setMenu(false);
+      });
+
+      /* ---------- CTA button: scroll to and focus the form ---------- */
+      var ctaButton = document.getElementById('ctaButton');
+      var nameInput = document.getElementById('name');
+
+      ctaButton.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.getElementById('signup-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(function () { nameInput.focus({ preventScroll: true }); }, 500);
+      });
+
+      /* ---------- Form validation ---------- */
+      var form = document.getElementById('contactForm');
+      var submitBtn = document.getElementById('submitBtn');
+      var statusBox = document.getElementById('formStatus');
+
+      var fields = {
+        name:  { input: document.getElementById('name'),  error: document.getElementById('nameError') },
+        email: { input: document.getElementById('email'), error: document.getElementById('emailError') },
+        phone: { input: document.getElementById('phone'), error: document.getElementById('phoneError') }
+      };
+
+      var EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      var PHONE_CHARS_REGEX = /^\+?[0-9\s\-()]+$/;
+
+      function validateName(value) {
+        if (!value) return 'Name is required.';
+        if (value.length > 100) return 'Name must be 100 characters or fewer.';
+        return '';
+      }
+
+      function validateEmail(value) {
+        if (!value) return 'Email is required.';
+        if (!EMAIL_REGEX.test(value)) return 'Please enter a valid email address.';
+        return '';
+      }
+
+      function validatePhone(value) {
+        if (!value) return 'Phone number is required.';
+        if (!PHONE_CHARS_REGEX.test(value)) return 'Use digits, spaces, +, -, and parentheses only.';
+        var digits = value.replace(/\D/g, '').length;
+        if (digits < 7 || digits > 15) return 'Phone number must have 7 to 15 digits.';
+        return '';
+      }
+
+      function setFieldError(key, message) {
+        var f = fields[key];
+        f.error.textContent = message;
+        f.input.classList.toggle('is-invalid', !!message);
+        f.input.setAttribute('aria-invalid', message ? 'true' : 'false');
+      }
+
+      function getValues() {
+        return {
+          name: fields.name.input.value.trim(),
+          email: fields.email.input.value.trim(),
+          phone: fields.phone.input.value.trim()
+        };
+      }
+
+      function validateAll() {
+        var v = getValues();
+        var errors = {
+          name: validateName(v.name),
+          email: validateEmail(v.email),
+          phone: validatePhone(v.phone)
+        };
+        Object.keys(errors).forEach(function (k) { setFieldError(k, errors[k]); });
+        var firstInvalid = Object.keys(errors).filter(function (k) { return errors[k]; })[0];
+        if (firstInvalid) fields[firstInvalid].input.focus();
+        return !firstInvalid;
+      }
+
+      // Clear a field's error as the user types
+      Object.keys(fields).forEach(function (key) {
+        fields[key].input.addEventListener('input', function () {
+          if (fields[key].error.textContent) {
+            var v = getValues();
+            var msg = key === 'name' ? validateName(v.name) : key === 'email' ? validateEmail(v.email) : validatePhone(v.phone);
+            setFieldError(key, msg);
+          }
+        });
+      });
+
+      /* ---------- Status message ---------- */
+      function showStatus(type, message) {
+        statusBox.className = 'form-status is-visible ' + type;
+        statusBox.textContent = message;
+      }
+
+      function hideStatus() {
+        statusBox.className = 'form-status';
+        statusBox.textContent = '';
+      }
+
+      function showSuccess() {
+        showStatus('success', 'Your request was sent. Note: the browser cannot confirm that Google Sheets saved it, so this message means the request was initiated.');
+        form.reset();
+        setSubmitting(false);
+      }
+
+      function showError() {
+        showStatus('error', 'Something went wrong while sending your request. Please check your connection and try again.');
+        setSubmitting(false);
+      }
+
+      function setSubmitting(isSubmitting) {
+        submitBtn.disabled = isSubmitting;
+        submitBtn.innerHTML = isSubmitting
+          ? '<span class="spinner" aria-hidden="true"></span>Sending...'
+          : 'Submit';
+      }
+
+      /* ---------- Submit ----------
+         no-cors mode returns an opaque response, so the page cannot read
+         the result from Apps Script. Success here means the request was sent.
+         This works when the page is opened from file://.
+      ---------------------------------------------------------------------- */
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        hideStatus();
+
+        if (!validateAll()) {
+          showStatus('error', 'Please fix the highlighted fields and try again.');
+          return;
+        }
+
+        var values = getValues();
+        var url = SCRIPT_URL + '?' + new URLSearchParams({
+          name: values.name,
+          email: values.email,
+          phone: values.phone
+        });
+
+        setSubmitting(true);
+        showStatus('info', 'Sending your request...');
+
+        fetch(url, { method: 'GET', mode: 'no-cors' })
+          .then(function () { showSuccess(); })
+          .catch(function () { showError(); });
+      });
+    })();
+  </script>
+</body>
+</html>
